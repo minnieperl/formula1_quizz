@@ -1,0 +1,731 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .f1-app {
+    font-family: 'Barlow', sans-serif;
+    background: #0a0a0a;
+    color: #fff;
+    min-height: 600px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .f1-header {
+    background: #e10600;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .f1-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: #fff;
+  }
+
+  .f1-logo span { color: #fff; opacity: 0.7; font-size: 13px; font-weight: 400; letter-spacing: 1px; display: block; }
+
+  .score-badge {
+    background: rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
+    display: flex;
+    gap: 14px;
+  }
+
+  .score-badge .label { font-size: 11px; font-weight: 400; opacity: 0.7; display: block; }
+
+  /* SCREENS */
+  .screen { display: none; padding: 24px 20px; }
+  .screen.active { display: block; }
+
+  /* START SCREEN */
+  .f1-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 42px;
+    line-height: 1;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .f1-subtitle {
+    color: #e10600;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+  }
+
+  .f1-desc { color: #aaa; font-size: 14px; line-height: 1.6; margin-bottom: 24px; max-width: 400px; }
+
+  .difficulty-row { display: flex; gap: 8px; margin-bottom: 24px; }
+
+  .diff-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1.5px solid #333;
+    background: transparent;
+    color: #aaa;
+    border-radius: 6px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .diff-btn.active, .diff-btn:hover { border-color: #e10600; color: #fff; background: rgba(225,6,0,0.1); }
+
+  .start-btn {
+    width: 100%;
+    padding: 14px;
+    background: #e10600;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.15s;
+  }
+
+  .start-btn:hover { background: #c00500; }
+
+  .stats-row { display: flex; gap: 12px; margin-bottom: 24px; }
+
+  .stat-card {
+    flex: 1;
+    background: #161616;
+    border-radius: 8px;
+    padding: 12px;
+    border: 0.5px solid #333;
+    text-align: center;
+  }
+
+  .stat-val { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 24px; color: #e10600; }
+  .stat-label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* QUIZ SCREEN */
+  .progress-bar-wrap {
+    background: #1a1a1a;
+    height: 4px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: #e10600;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .q-num { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
+
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .timer-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2.5px solid #e10600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    transition: border-color 0.3s;
+  }
+
+  .timer-circle.urgent { border-color: #ff4444; color: #ff4444; animation: pulse 0.5s infinite alternate; }
+
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+  .category-badge {
+    display: inline-block;
+    background: rgba(225,6,0,0.15);
+    color: #e10600;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.3;
+    margin-bottom: 20px;
+    color: #f0f0f0;
+  }
+
+  .options-grid { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    padding: 13px 16px;
+    background: #161616;
+    border: 1.5px solid #2a2a2a;
+    border-radius: 8px;
+    color: #ccc;
+    text-align: left;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover:not(:disabled) { border-color: #e10600; color: #fff; background: rgba(225,6,0,0.08); }
+
+  .option-btn.correct { background: rgba(16,185,90,0.15); border-color: #10b95a; color: #10b95a; }
+  .option-btn.wrong { background: rgba(225,6,0,0.15); border-color: #e10600; color: #e10600; }
+  .option-btn:disabled { cursor: default; }
+
+  .option-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    background: #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .option-btn.correct .option-letter { background: #10b95a; color: #fff; }
+  .option-btn.wrong .option-letter { background: #e10600; color: #fff; }
+
+  .explanation-box {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: #161616;
+    border-left: 3px solid #e10600;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .explanation-box.show { display: block; }
+
+  .next-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: #e10600;
+    border: 1.5px solid #e10600;
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    display: none;
+    transition: all 0.15s;
+  }
+
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #e10600; color: #fff; }
+
+  /* RESULT SCREEN */
+  .result-podium {
+    text-align: center;
+    padding: 10px 0 20px;
+  }
+
+  .result-pos {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 64px;
+    color: #e10600;
+    line-height: 1;
+  }
+
+  .result-label {
+    font-size: 13px;
+    color: #666;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+
+  .result-score-row { display: flex; gap: 10px; margin: 20px 0; }
+
+  .result-card {
+    flex: 1;
+    background: #161616;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    border: 0.5px solid #2a2a2a;
+  }
+
+  .result-card .val { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 28px; }
+  .result-card .lbl { font-size: 11px; color: #666; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  .result-card.highlight { border-color: #e10600; }
+  .result-card.highlight .val { color: #e10600; }
+
+  .review-list { margin-bottom: 20px; }
+  .review-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid #1a1a1a;
+    font-size: 13px;
+  }
+
+  .review-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .review-dot.c { background: #10b95a; }
+  .review-dot.w { background: #e10600; }
+
+  .review-item .rq { color: #ccc; flex: 1; line-height: 1.4; }
+  .review-item .ra { font-size: 11px; margin-top: 3px; }
+  .review-item .ra.correct-ans { color: #10b95a; }
+  .review-item .ra.wrong-ans { color: #e10600; }
+
+  .replay-btn {
+    width: 100%;
+    padding: 14px;
+    background: #e10600;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.15s;
+  }
+
+  .replay-btn:hover { background: #c00500; }
+
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(225,6,0,0.1);
+    border: 1px solid rgba(225,6,0,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #e10600;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+
+  .flag { font-size: 16px; }
+
+  .correct-answer-reveal { font-size: 12px; color: #10b95a; margin-top: 4px; }
+</style>
+
+<div class="f1-app">
+  <div class="f1-header">
+    <div class="f1-logo">
+      F1 QUIZ
+      <span>FORMULA 1 TRIVIA CHALLENGE</span>
+    </div>
+    <div class="score-badge" id="header-score" style="display:none">
+      <div><span class="label">Score</span><span id="live-score">0</span></div>
+      <div><span class="label">Streak</span><span id="live-streak">0</span></div>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="screen active" id="screen-start">
+    <div class="f1-title">Lights Out.</div>
+    <div class="f1-subtitle">F1 TRIVIA CHALLENGE</div>
+    <p class="f1-desc">Test your Formula 1 knowledge across drivers, teams, circuits, and race history. 10 questions per race. How fast is your brain?</p>
+
+    <div class="stats-row" id="best-stats">
+      <div class="stat-card"><div class="stat-val" id="best-score-val">—</div><div class="stat-label">Best Score</div></div>
+      <div class="stat-card"><div class="stat-val" id="games-played-val">0</div><div class="stat-label">Races Run</div></div>
+      <div class="stat-card"><div class="stat-val" id="best-streak-val">—</div><div class="stat-label">Best Streak</div></div>
+    </div>
+
+    <p style="font-size:12px; color:#666; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Select Difficulty</p>
+    <div class="difficulty-row">
+      <button class="diff-btn active" data-diff="easy">Rookie</button>
+      <button class="diff-btn" data-diff="medium">Racer</button>
+      <button class="diff-btn" data-diff="hard">Champion</button>
+    </div>
+
+    <button class="start-btn" id="start-btn">START RACE</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="screen" id="screen-quiz">
+    <div class="q-meta">
+      <span class="q-num" id="q-counter">Q 1 / 10</span>
+      <div class="timer-wrap">
+        <div class="timer-circle" id="timer-circle">15</div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    <div class="category-badge" id="q-category">Drivers</div>
+    <div class="question-text" id="question-text">Loading...</div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="explanation-box" id="explanation-box"></div>
+    <button class="next-btn" id="next-btn">NEXT LAP →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="screen-result">
+    <div class="result-podium">
+      <div class="result-label">YOU FINISHED</div>
+      <div class="result-pos" id="result-pos">P1</div>
+      <div class="result-name" id="result-name">Race Winner!</div>
+    </div>
+
+    <div class="result-score-row">
+      <div class="result-card highlight">
+        <div class="val" id="res-score">0</div>
+        <div class="lbl">Points</div>
+      </div>
+      <div class="result-card">
+        <div class="val" id="res-correct">0/10</div>
+        <div class="lbl">Correct</div>
+      </div>
+      <div class="result-card">
+        <div class="val" id="res-streak">0</div>
+        <div class="lbl">Best Streak</div>
+      </div>
+      <div class="result-card">
+        <div class="val" id="res-time">0s</div>
+        <div class="lbl">Avg. Time</div>
+      </div>
+    </div>
+
+    <p style="font-size:11px; color:#555; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Race Review</p>
+    <div class="review-list" id="review-list"></div>
+
+    <button class="replay-btn" id="replay-btn">RACE AGAIN</button>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  // EASY
+  { q: "Who holds the record for the most Formula 1 World Championship titles?", opts: ["Michael Schumacher", "Ayrton Senna", "Lewis Hamilton", "Alain Prost"], a: 2, cat: "Champions", diff: "easy", exp: "Lewis Hamilton won his 7th title in 2020, equalling Schumacher's record, and holds the outright record tied at 7." },
+  { q: "Which team has won the most Constructors' Championships in F1 history?", opts: ["McLaren", "Ferrari", "Red Bull", "Mercedes"], a: 1, cat: "Teams", diff: "easy", exp: "Ferrari has won 16 Constructors' Championships, more than any other team in F1 history." },
+  { q: "What is the name of the Italian Formula 1 circuit?", opts: ["Silverstone", "Monza", "Spa-Francorchamps", "Suzuka"], a: 1, cat: "Circuits", diff: "easy", exp: "Monza, known as the 'Temple of Speed', is Italy's iconic F1 circuit and one of the oldest on the calendar." },
+  { q: "Which driver is nicknamed 'The Flying Finn'?", opts: ["Valtteri Bottas", "Kimi Räikkönen", "Mika Häkkinen", "Marcus Ericsson"], a: 2, cat: "Drivers", diff: "easy", exp: "Mika Häkkinen earned the nickname 'The Flying Finn' during his career, which included two World Championships in 1998 and 1999." },
+  { q: "In what year was the first Formula 1 World Championship held?", opts: ["1945", "1950", "1955", "1960"], a: 1, cat: "History", diff: "easy", exp: "The first FIA Formula One World Championship season was held in 1950, with Giuseppe Farina winning the inaugural title." },
+  { q: "Which circuit hosts the Monaco Grand Prix?", opts: ["Circuit de Monaco", "Monte Carlo Street Circuit", "Monaco City Circuit", "Principality Circuit"], a: 0, cat: "Circuits", diff: "easy", exp: "The Circuit de Monaco is a street circuit laid out on the narrow roads of the Principality of Monaco." },
+  { q: "What color flag signals the end of a race in Formula 1?", opts: ["Red", "Yellow", "Chequered", "Blue"], a: 2, cat: "Rules", diff: "easy", exp: "The chequered (black and white) flag is waved at the end of a race to signal that the race winner has crossed the finish line." },
+  { q: "Who was the first driver to win 4 consecutive World Championships?", opts: ["Michael Schumacher", "Sebastian Vettel", "Lewis Hamilton", "Alain Prost"], a: 1, cat: "Champions", diff: "easy", exp: "Sebastian Vettel won 4 consecutive World Championships from 2010 to 2013 with Red Bull Racing." },
+  { q: "How many points does the race winner receive under the current F1 points system?", opts: ["10", "25", "20", "15"], a: 1, cat: "Rules", diff: "easy", exp: "The current F1 points system awards 25 points to the race winner, introduced in 2010." },
+  { q: "Which team did Ayrton Senna win his three World Championships with?", opts: ["Lotus", "Williams", "McLaren", "Ferrari"], a: 2, cat: "Champions", diff: "easy", exp: "Ayrton Senna won all three of his World Championships (1988, 1990, 1991) with McLaren." },
+  // MEDIUM
+  { q: "Which driver holds the record for most pole positions in F1 history?", opts: ["Ayrton Senna", "Michael Schumacher", "Lewis Hamilton", "Sebastian Vettel"], a: 2, cat: "Records", diff: "medium", exp: "Lewis Hamilton holds the record for most pole positions with 104, surpassing Ayrton Senna's long-standing record of 65." },
+  { q: "What does DRS stand for in Formula 1?", opts: ["Dynamic Racing System", "Drag Reduction System", "Drive Reflex Sensor", "Downforce Regulation Speed"], a: 1, cat: "Tech", diff: "medium", exp: "DRS stands for Drag Reduction System. It allows drivers to open a flap in the rear wing to reduce drag and enable overtaking." },
+  { q: "Which country has hosted the most Formula 1 Grand Prix races?", opts: ["United Kingdom", "Italy", "Germany", "France"], a: 0, cat: "History", diff: "medium", exp: "The United Kingdom's British Grand Prix at Silverstone has been held every year since the first championship in 1950, making it the most-hosted." },
+  { q: "What is the maximum number of engines a driver can use per season without penalty?", opts: ["2", "3", "4", "5"], a: 1, cat: "Rules", diff: "medium", exp: "Under current regulations, drivers are allowed only 3 power units (engines) per season before incurring grid penalties." },
+  { q: "At which circuit did the infamous 1994 San Marino Grand Prix take place, where Senna lost his life?", opts: ["Monza", "Imola", "Mugello", "Magione"], a: 1, cat: "History", diff: "medium", exp: "Ayrton Senna was fatally injured at the Autodromo Enzo e Dino Ferrari in Imola during the 1994 San Marino Grand Prix." },
+  { q: "Which driver won the 2021 Formula 1 World Championship?", opts: ["Lewis Hamilton", "Max Verstappen", "Valtteri Bottas", "Lando Norris"], a: 1, cat: "Champions", diff: "medium", exp: "Max Verstappen won his first World Championship in 2021 in a dramatic finale at the Abu Dhabi Grand Prix on the last lap." },
+  { q: "What is the name of the Red Bull Racing home circuit used for testing?", opts: ["Nürburgring", "Red Bull Ring", "Hockenheim", "A1 Ring"], a: 1, cat: "Circuits", diff: "medium", exp: "The Red Bull Ring in Spielberg, Austria hosts the Austrian Grand Prix and is associated with the Red Bull brand." },
+  { q: "Which constructor introduced the 'ground effect' aerodynamics in F1, revolutionising the sport?", opts: ["Ferrari", "McLaren", "Brabham", "Lotus"], a: 3, cat: "Tech", diff: "medium", exp: "Lotus, under Colin Chapman, pioneered ground effect aerodynamics in the late 1970s with the Lotus 78 and 79." },
+  { q: "What nationality is Fernando Alonso?", opts: ["Portuguese", "Italian", "Spanish", "French"], a: 2, cat: "Drivers", diff: "medium", exp: "Fernando Alonso is Spanish, born in Oviedo, Asturias. He is a two-time F1 World Champion (2005, 2006)." },
+  { q: "In F1, what does a black and orange flag shown to a driver indicate?", opts: ["Disqualification", "Mechanical problem, return to pits", "Drive-through penalty", "Warning for erratic driving"], a: 1, cat: "Rules", diff: "medium", exp: "The black and orange (meatball) flag signals that the driver has a mechanical problem and must return to the pits immediately." },
+  // HARD
+  { q: "Who was the first driver to win a Formula 1 race for a team he co-owned?", opts: ["Jack Brabham", "Bruce McLaren", "Dan Gurney", "Jo Siffert"], a: 0, cat: "History", diff: "hard", exp: "Jack Brabham won the 1966 French Grand Prix driving for Brabham, the team he co-founded — the first to do so in F1." },
+  { q: "Which circuit features the famous 'Eau Rouge' corner?", opts: ["Monza", "Silverstone", "Spa-Francorchamps", "Suzuka"], a: 2, cat: "Circuits", diff: "hard", exp: "Eau Rouge at Spa-Francorchamps in Belgium is one of F1's most iconic corners, a high-speed left-right-left compression taken at full throttle." },
+  { q: "How many victories did Michael Schumacher score across his entire F1 career?", opts: ["89", "91", "94", "96"], a: 1, cat: "Records", diff: "hard", exp: "Michael Schumacher won 91 Grands Prix across his career — a record that stood until Lewis Hamilton surpassed it in 2020." },
+  { q: "What does the abbreviation 'KERS' stand for in Formula 1 technology?", opts: ["Kinetic Energy Recovery System", "Kinetic Engine Response System", "Key Energy Retention Structure", "Kinetic Electronic Regulation System"], a: 0, cat: "Tech", diff: "hard", exp: "KERS — Kinetic Energy Recovery System — captures energy under braking and stores it for deployment as extra power, introduced in 2009." },
+  { q: "Which driver holds the record for the most points scored in a single F1 season (up to 2024)?", opts: ["Lewis Hamilton", "Sebastian Vettel", "Max Verstappen", "Michael Schumacher"], a: 2, cat: "Records", diff: "hard", exp: "Max Verstappen scored a record 575 points in the 2023 season, including a record 19 race wins in a single season." },
+  { q: "At which Grand Prix did Niki Lauda suffer his near-fatal accident in 1976?", opts: ["Monaco", "German (Nürburgring)", "Italian (Monza)", "Austrian (Zeltweg)"], a: 1, cat: "History", diff: "hard", exp: "Niki Lauda suffered severe burns and nearly died after his Ferrari caught fire at the Nürburgring during the 1976 German Grand Prix." },
+  { q: "Which team did Kimi Räikkönen drive for when he won his 2007 World Championship?", opts: ["McLaren", "Lotus", "Ferrari", "Sauber"], a: 2, cat: "Champions", diff: "hard", exp: "Kimi Räikkönen drove for Ferrari in 2007, winning the World Championship in the final race by just one point over Hamilton and Alonso." },
+  { q: "What is the name of the F1 technical regulation that limits the aerodynamic testing teams can do?", opts: ["Wind Tunnel Testing Agreement", "Aerodynamic Testing Restrictions", "Resource Restriction Agreement", "Aero Handicap System"], a: 1, cat: "Rules", diff: "hard", exp: "F1's Aerodynamic Testing Restrictions (ATR) limit wind tunnel time and CFD simulation based on each team's Constructors' standing." },
+  { q: "Who was the last driver before Max Verstappen to win F1 titles in 3 or more consecutive years?", opts: ["Michael Schumacher", "Alain Prost", "Sebastian Vettel", "Ayrton Senna"], a: 2, cat: "Champions", diff: "hard", exp: "Sebastian Vettel won 4 consecutive titles from 2010–2013. Verstappen matched this with consecutive titles from 2021 onwards." },
+  { q: "Which constructor achieved the only undefeated season in F1 history (winning all races)?", opts: ["McLaren 1988", "Red Bull 2023", "Williams 1992", "Ferrari 2002"], a: 0, cat: "History", diff: "hard", exp: "McLaren in 1988, with Senna and Prost, won 15 of 16 races — the most dominant season, though not a fully perfect record. Red Bull 2023 won 21/22." }
+];
+
+const POSITIONS = [
+  { pos: "P1", name: "Race Winner!", color: "#FFD700" },
+  { pos: "P2", name: "Podium Finish!", color: "#C0C0C0" },
+  { pos: "P3", name: "Third Place!", color: "#CD7F32" },
+  { pos: "P5", name: "Points Scorer", color: "#e10600" },
+  { pos: "P8", name: "Driver of the Day", color: "#e10600" },
+  { pos: "P12", name: "Midfield Racer", color: "#666" },
+  { pos: "P20", name: "Back of the Grid", color: "#444" }
+];
+
+let state = {
+  difficulty: "easy",
+  questions: [],
+  current: 0,
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  answered: false,
+  timer: null,
+  timeLeft: 15,
+  timeTaken: [],
+  answers: [],
+  gamesPlayed: 0,
+  bestScore: null,
+  allBestStreak: 0
+};
+
+function getTimeLimit(diff) {
+  return diff === "easy" ? 20 : diff === "medium" ? 15 : 10;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getQuestions(diff) {
+  const pool = ALL_QUESTIONS.filter(q => q.diff === diff);
+  return shuffle(pool).slice(0, 10);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  state.questions = getQuestions(state.difficulty);
+  state.current = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.answers = [];
+  state.timeTaken = [];
+  document.getElementById('header-score').style.display = 'flex';
+  updateHeaderScore();
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function updateHeaderScore() {
+  document.getElementById('live-score').textContent = state.score;
+  document.getElementById('live-streak').textContent = state.streak;
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  state.answered = false;
+  state.timeLeft = getTimeLimit(state.difficulty);
+
+  document.getElementById('q-counter').textContent = `Q ${state.current + 1} / 10`;
+  document.getElementById('q-category').textContent = q.cat;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('progress-bar').style.width = (state.current / 10 * 100) + '%';
+
+  const tc = document.getElementById('timer-circle');
+  tc.textContent = state.timeLeft;
+  tc.classList.remove('urgent');
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('explanation-box').classList.remove('show');
+  document.getElementById('explanation-box').textContent = '';
+  document.getElementById('next-btn').classList.remove('show');
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timer);
+  const start = Date.now();
+  const tc = document.getElementById('timer-circle');
+
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    tc.textContent = state.timeLeft;
+    if (state.timeLeft <= 5) tc.classList.add('urgent');
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      if (!state.answered) {
+        state.timeTaken.push(getTimeLimit(state.difficulty));
+        selectAnswer(-1);
+      }
+    }
+  }, 1000);
+}
+
+function selectAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  clearInterval(state.timer);
+
+  const elapsed = getTimeLimit(state.difficulty) - state.timeLeft;
+  state.timeTaken.push(elapsed);
+
+  const q = state.questions[state.current];
+  const btns = document.querySelectorAll('.option-btn');
+  const correct = idx === q.a;
+
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.a) btn.classList.add('correct');
+    else if (i === idx && !correct) btn.classList.add('wrong');
+  });
+
+  if (correct) {
+    const timeBonus = Math.max(0, getTimeLimit(state.difficulty) - elapsed);
+    const pts = 100 + timeBonus * 5;
+    state.score += pts;
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  } else {
+    state.streak = 0;
+  }
+
+  state.answers.push({ q: q.q, correct, yourAns: idx >= 0 ? q.opts[idx] : "Time out", rightAns: q.opts[q.a] });
+
+  updateHeaderScore();
+
+  const expBox = document.getElementById('explanation-box');
+  expBox.textContent = q.exp;
+  expBox.classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+}
+
+document.getElementById('next-btn').onclick = () => {
+  state.current++;
+  if (state.current >= 10) showResult();
+  else renderQuestion();
+};
+
+function showResult() {
+  clearInterval(state.timer);
+  state.gamesPlayed++;
+  if (state.bestScore === null || state.score > state.bestScore) state.bestScore = state.score;
+  if (state.bestStreak > state.allBestStreak) state.allBestStreak = state.bestStreak;
+
+  document.getElementById('best-score-val').textContent = state.bestScore;
+  document.getElementById('games-played-val').textContent = state.gamesPlayed;
+  document.getElementById('best-streak-val').textContent = state.allBestStreak;
+
+  const correct = state.answers.filter(a => a.correct).length;
+  const pct = correct / 10;
+  let posData;
+  if (pct >= 0.9) posData = POSITIONS[0];
+  else if (pct >= 0.8) posData = POSITIONS[1];
+  else if (pct >= 0.7) posData = POSITIONS[2];
+  else if (pct >= 0.5) posData = POSITIONS[3];
+  else if (pct >= 0.4) posData = POSITIONS[4];
+  else if (pct >= 0.2) posData = POSITIONS[5];
+  else posData = POSITIONS[6];
+
+  document.getElementById('result-pos').textContent = posData.pos;
+  document.getElementById('result-pos').style.color = posData.color;
+  document.getElementById('result-name').textContent = posData.name;
+  document.getElementById('res-score').textContent = state.score;
+  document.getElementById('res-correct').textContent = `${correct}/10`;
+  document.getElementById('res-streak').textContent = state.bestStreak;
+  const avgTime = state.timeTaken.length ? Math.round(state.timeTaken.reduce((a, b) => a + b, 0) / state.timeTaken.length) : 0;
+  document.getElementById('res-time').textContent = avgTime + 's';
+
+  const rl = document.getElementById('review-list');
+  rl.innerHTML = '';
+  state.answers.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    div.innerHTML = `
+      <div class="review-dot ${a.correct ? 'c' : 'w'}"></div>
+      <div>
+        <div class="rq">${a.q}</div>
+        <div class="ra ${a.correct ? 'correct-ans' : 'wrong-ans'}">
+          ${a.correct ? '✓ ' + a.rightAns : '✗ You: ' + a.yourAns + ' · Correct: ' + a.rightAns}
+        </div>
+      </div>
+    `;
+    rl.appendChild(div);
+  });
+
+  document.getElementById('header-score').style.display = 'none';
+  showScreen('screen-result');
+  document.getElementById('result-pos').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.difficulty = btn.dataset.diff;
+  };
+});
+
+document.getElementById('start-btn').onclick = startGame;
+document.getElementById('replay-btn').onclick = () => showScreen('screen-start');
+</script>
